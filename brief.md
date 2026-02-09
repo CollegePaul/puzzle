@@ -21,6 +21,7 @@ Star Battle Puzzle
 Sudoku
 Irregular Sudoku
 Dominion puzzle
+Minesweeper
 
 Most puzzles will be generated using an algorithm, but some may be pre-generated. Most will use 8x8 grid.
 

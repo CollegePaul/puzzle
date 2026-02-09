@@ -5,7 +5,7 @@
 // State
 const state = {
     theme: localStorage.getItem('theme') || 'light',
-    gameType: null, // 'nonogram' | 'sudoku'
+    gameType: null, // 'nonogram' | 'sudoku' | 'minesweeper' | 'numberlink'
     currentPuzzle: null,
     completedPuzzles: JSON.parse(localStorage.getItem('completedPuzzles') || '[]'),
 };
@@ -26,6 +26,8 @@ const elements = {
     // Game Type Buttons
     btnNonogram: document.getElementById('btn-nonogram'),
     btnSudoku: document.getElementById('btn-sudoku'),
+    btnMinesweeper: document.getElementById('btn-minesweeper'),
+    btnNumberlink: document.getElementById('btn-numberlink'),
 
     // Containers
     puzzleGrid: document.getElementById('puzzle-grid'),
@@ -56,6 +58,8 @@ function setupEventListeners() {
     // Game Type Selection
     elements.btnNonogram.addEventListener('click', () => selectGameType('nonogram'));
     elements.btnSudoku.addEventListener('click', () => selectGameType('sudoku'));
+    elements.btnMinesweeper.addEventListener('click', () => selectGameType('minesweeper'));
+    elements.btnNumberlink.addEventListener('click', () => selectGameType('numberlink'));
 
     // Navigation
     elements.homeBtn.addEventListener('click', showHome);
@@ -125,12 +129,26 @@ async function renderPuzzleMenu() {
     const container = elements.puzzleGrid;
     container.innerHTML = '';
 
-    // 1. Add Random Button (Only for Nonogram for now)
+    // 1. Add Random Button
     if (state.gameType === 'nonogram') {
         const randomBtn = document.createElement('button');
         randomBtn.id = 'random-btn';
         randomBtn.className = 'puzzle-btn';
         randomBtn.innerHTML = '<span class="icon">🎲</span> Random (8x8)';
+        randomBtn.onclick = () => loadGame('random');
+        container.appendChild(randomBtn);
+    } else if (state.gameType === 'minesweeper') {
+        const randomBtn = document.createElement('button');
+        randomBtn.id = 'random-btn';
+        randomBtn.className = 'puzzle-btn';
+        randomBtn.innerHTML = '<span class="icon">🎲</span> Custom Random';
+        randomBtn.onclick = () => loadGame('random');
+        container.appendChild(randomBtn);
+    } else if (state.gameType === 'numberlink') {
+        const randomBtn = document.createElement('button');
+        randomBtn.id = 'random-btn';
+        randomBtn.className = 'puzzle-btn';
+        randomBtn.innerHTML = '<span class="icon">🎲</span> Random (Basic)';
         randomBtn.onclick = () => loadGame('random');
         container.appendChild(randomBtn);
     }
@@ -142,6 +160,10 @@ async function renderPuzzleMenu() {
             module = await import('./puzzles/json/nonogram.js');
         } else if (state.gameType === 'sudoku') {
             module = await import('./puzzles/json/sudoku.js');
+        } else if (state.gameType === 'minesweeper') {
+            module = await import('./puzzles/json/minesweeper.js');
+        } else if (state.gameType === 'numberlink') {
+            module = await import('./puzzles/json/numberlink.js');
         }
 
         const puzzles = module.default;
@@ -171,6 +193,10 @@ async function loadGame(mode, puzzleData = null) {
             module = await import('./puzzles/nonogram.js');
         } else if (state.gameType === 'sudoku') {
             module = await import('./puzzles/sudoku.js');
+        } else if (state.gameType === 'minesweeper') {
+            module = await import('./puzzles/minesweeper.js');
+        } else if (state.gameType === 'numberlink') {
+            module = await import('./puzzles/numberlink.js');
         }
 
         showGame();
@@ -200,6 +226,10 @@ async function loadGame(mode, puzzleData = null) {
                     desc.innerHTML = `Nonogram ${puzzleData.size}x${puzzleData.size} • <span class="difficulty-text ${puzzleData.difficulty}">${puzzleData.difficulty.toUpperCase()}</span>`;
                 } else if (state.gameType === 'sudoku') {
                     desc.innerHTML = `Sudoku • <span class="difficulty-text ${puzzleData.difficulty}">${puzzleData.difficulty.toUpperCase()}</span>`;
+                } else if (state.gameType === 'minesweeper') {
+                    desc.innerHTML = `Minesweeper ${puzzleData.size}x${puzzleData.size} • ${puzzleData.mines} Mines`;
+                } else if (state.gameType === 'numberlink') {
+                    desc.innerHTML = `Numberlink ${puzzleData.size}x${puzzleData.size}`;
                 }
             }
             state.currentPuzzle.newGame(puzzleData);
@@ -207,7 +237,9 @@ async function loadGame(mode, puzzleData = null) {
             document.getElementById('puzzle-title').innerText = "Random 8x8";
             const desc = document.querySelector('.description');
             if (desc) {
-                desc.innerText = "Nonogram 8x8";
+                if (state.gameType === 'minesweeper') desc.innerText = "Minesweeper Random";
+                else if (state.gameType === 'numberlink') desc.innerText = "Numberlink Random";
+                else desc.innerText = "Nonogram 8x8";
             }
             state.currentPuzzle.newGame();
         }
